@@ -1,0 +1,4 @@
+Flask
+pyserial
+gunicorn
+flask-cors
