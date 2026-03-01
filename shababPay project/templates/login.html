@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ShababPay</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/logo.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="login-page">
+    <script>
+        (function() {
+            try {
+                if (localStorage.getItem('shababpay-theme') === 'dark') document.body.classList.add('dark-mode');
+            } catch (e) {}
+        })();
+    </script>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="/" style="text-decoration: none; color: inherit; display: flex; align-items: center;">
+                    <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="ShababPay" class="logo-img">
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/#home">Home</a></li>
+                <li><a href="/#features">Features</a></li>
+                <li><a href="/#about">About</a></li>
+                <li><a href="/" class="btn-download">Back to Website</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="login-section">
+        <div class="login-container">
+            <div class="login-card" id="loginCard">
+                <div class="login-header">
+                    <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="ShababPay" class="login-logo">
+                    <h1>Welcome Back</h1>
+                    <p>Sign in to access your dashboard</p>
+                </div>
+                <form class="login-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn-login">Sign In</button>
+                    <a href="#" class="forgot-link">Forgot password?</a>
+                </form>
+                <div class="login-divider"><span>or</span></div>
+                <div class="signup-prompt">
+                    <p>Don't have an account? <a href="#" id="showSignup">Create new account</a></p>
+                </div>
+            </div>
+
+            <div class="login-card signup-card" id="signupCard" style="display: none;">
+                <div class="login-header">
+                    <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="ShababPay" class="login-logo">
+                    <h1>Create Account</h1>
+                    <p>Join ShababPay and start your financial journey</p>
+                </div>
+                <form class="login-form" id="signupForm">
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" name="name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" name="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" name="password" placeholder="Create a password (8+ characters)" required minlength="8">
+                    </div>
+                    <button type="submit" class="btn-login">Create Account</button>
+                </form>
+                <div class="login-divider"><span>or</span></div>
+                <div class="signup-prompt">
+                    <p>Already have an account? <a href="#" id="showLogin">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="{{ url_for('static', filename='login.js') }}"></script>
+</body>
+</html>
