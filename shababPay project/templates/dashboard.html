@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShababPay Dashboard - Your Financial Control Center</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/logo.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="dashboard-nav">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a href="/" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 1rem;">
+                    <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="ShababPay" class="logo-img">
+                </a>
+                <span class="mode-badge" id="modeBadge">Standard Mode</span>
+            </div>
+            <div class="nav-actions">
+                <div class="user-info">
+                    <span class="user-level">Level <span id="userLevel">1</span></span>
+                    <span class="user-points"><span id="userPoints">0</span> pts</span>
+                </div>
+                <button type="button" class="theme-toggle-btn" id="dashboardThemeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+                <a href="/" class="nav-link">← Home</a>
+                <a href="#" class="nav-link" id="logoutBtn">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#overview" class="sidebar-link active" data-section="overview">
+                    <span class="icon">📊</span> Overview
+                </a></li>
+                <li><a href="#spending" class="sidebar-link" data-section="spending">
+                    <span class="icon">💸</span> Track Spending
+                </a></li>
+                <li><a href="#budget" class="sidebar-link" data-section="budget">
+                    <span class="icon">💰</span> Budget Plans
+                </a></li>
+                <li><a href="#goals" class="sidebar-link" data-section="goals">
+                    <span class="icon">🎯</span> Saving Goals
+                </a></li>
+                <li><a href="#lessons" class="sidebar-link" data-section="lessons">
+                    <span class="icon">📚</span> Financial Lessons
+                </a></li>
+                <li><a href="#quizzes" class="sidebar-link" data-section="quizzes">
+                    <span class="icon">🧩</span> Quizzes & Challenges
+                </a></li>
+                <li><a href="#games" class="sidebar-link" data-section="games">
+                    <span class="icon">🕹️</span> Interactive Games
+                </a></li>
+                <li><a href="#badges" class="sidebar-link" data-section="badges">
+                    <span class="icon">🏆</span> Badges & Rewards
+                </a></li>
+                <li><a href="#reports" class="sidebar-link" data-section="reports">
+                    <span class="icon">📈</span> Monthly Reports
+                </a></li>
+                <li><a href="#strict-mode" class="sidebar-link strict-mode-link" data-section="strict-mode">
+                    <span class="icon">🔒</span> Strict Mode
+                </a></li>
+                <li><a href="#" class="sidebar-link" onclick="chatbot.toggleChat(); return false;">
+                    <span class="icon">💬</span> Chat with shababPay
+                </a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="dashboard-section active">
+                <div class="section-header">
+                    <h2>Dashboard Overview</h2>
+                    <div class="date-display" id="currentDate"></div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3>Current Budget</h3>
+                            <p class="stat-value" id="currentBudget">0 BD</p>
+                            <span class="stat-label">This Week</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💸</div>
+                        <div class="stat-info">
+                            <h3>Total Spent</h3>
+                            <p class="stat-value" id="totalSpent">0 BD</p>
+                            <span class="stat-label">This Week</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💵</div>
+                        <div class="stat-info">
+                            <h3>Remaining</h3>
+                            <p class="stat-value" id="remainingBudget">0 BD</p>
+                            <span class="stat-label">Available</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-info">
+                            <h3>Active Goals</h3>
+                            <p class="stat-value" id="activeGoals">0</p>
+                            <span class="stat-label">In Progress</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Transactions</h3>
+                        <button class="btn-small" onclick="showSection('spending')">View All</button>
+                    </div>
+                    <div class="transactions-list" id="recentTransactions">
+                        <p class="empty-state">No transactions yet. Start tracking your spending!</p>
+                    </div>
+                </div>
+
+                <!-- Progress Overview -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Weekly Progress</h3>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="weeklyProgress"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span id="progressText">0% of budget used</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Track Spending Section -->
+            <section id="spending" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Track Your Spending</h2>
+                    <button class="btn btn-primary" onclick="openAddTransactionModal()">+ Add Transaction</button>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all">All</button>
+                    <button class="filter-tab" data-filter="today">Today</button>
+                    <button class="filter-tab" data-filter="week">This Week</button>
+                    <button class="filter-tab" data-filter="month">This Month</button>
+                </div>
+
+                <div class="card">
+                    <div class="transactions-list" id="allTransactions">
+                        <p class="empty-state">No transactions recorded yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Budget Plans Section -->
+            <section id="budget" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Budget Plans</h2>
+                    <button class="btn btn-primary" onclick="openBudgetModal()" id="budgetBtn">Set Budget</button>
+                </div>
+
+                <div class="card">
+                    <div class="budget-info">
+                        <div class="budget-display">
+                            <h3 id="budgetPeriodLabel">Monthly Budget</h3>
+                            <p class="budget-amount" id="weeklyBudgetAmount">Not Set</p>
+                            <div class="budget-warning" id="budgetWarning" style="display: none;">
+                                <span class="warning-icon">⚠️</span>
+                                <span>Strict Mode Active - Budget cannot be modified</span>
+                            </div>
+                        </div>
+                        <div class="budget-progress">
+                            <div class="progress-circle">
+                                <svg class="progress-ring" width="120" height="120">
+                                    <circle class="progress-ring-circle" cx="60" cy="60" r="50"></circle>
+                                </svg>
+                                <div class="progress-percentage" id="budgetPercentage">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Budget Categories</h3>
+                    <div class="categories-list" id="budgetCategories">
+                        <p class="empty-state">No categories set yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Saving Goals Section -->
+            <section id="goals" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Saving Goals</h2>
+                    <button class="btn btn-primary" onclick="openGoalModal()">+ New Goal</button>
+                </div>
+
+                <div class="goals-grid" id="goalsGrid">
+                    <div class="empty-state-card">
+                        <div class="empty-icon">🎯</div>
+                        <h3>No Goals Yet</h3>
+                        <p>Set your first saving goal to start tracking your progress!</p>
+                        <button class="btn btn-primary" onclick="openGoalModal()">Create Goal</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Financial Lessons Section -->
+            <section id="lessons" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Financial Lessons</h2>
+                </div>
+
+                <div class="lessons-grid">
+                    <div class="lesson-card" onclick="openLesson('needs-wants')">
+                        <div class="lesson-icon">🛒</div>
+                        <h3>Needs vs Wants</h3>
+                        <p>Learn the difference between essential expenses and optional purchases.</p>
+                        <span class="lesson-status" data-lesson="needs-wants">Not Started</span>
+                    </div>
+                    <div class="lesson-card" onclick="openLesson('savings')">
+                        <div class="lesson-icon">💾</div>
+                        <h3>Savings Basics</h3>
+                        <p>Understand the importance of saving and how to build your savings habit.</p>
+                        <span class="lesson-status" data-lesson="savings">Not Started</span>
+                    </div>
+                    <div class="lesson-card" onclick="openLesson('planning')">
+                        <div class="lesson-icon">📅</div>
+                        <h3>Financial Planning</h3>
+                        <p>Master the art of planning your expenses and managing your money wisely.</p>
+                        <span class="lesson-status" data-lesson="planning">Not Started</span>
+                    </div>
+                    <div class="lesson-card" onclick="openLesson('responsible')">
+                        <div class="lesson-icon">✅</div>
+                        <h3>Responsible Spending</h3>
+                        <p>Develop healthy spending habits and avoid common financial pitfalls.</p>
+                        <span class="lesson-status" data-lesson="responsible">Not Started</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quizzes & Challenges Section -->
+            <section id="quizzes" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Quizzes & Challenges</h2>
+                </div>
+
+                <div class="challenges-grid">
+                    <div class="challenge-card" onclick="startQuiz('needs-wants')">
+                        <div class="challenge-icon">🧩</div>
+                        <h3>Needs vs Wants Quiz</h3>
+                        <p>Test your knowledge about essential vs optional expenses</p>
+                        <div class="challenge-reward">+50 points</div>
+                    </div>
+                    <div class="challenge-card" onclick="startQuiz('savings')">
+                        <div class="challenge-icon">💡</div>
+                        <h3>Savings Challenge</h3>
+                        <p>Complete weekly savings goals to earn rewards</p>
+                        <div class="challenge-reward">+100 points</div>
+                    </div>
+                    <div class="challenge-card" onclick="startQuiz('budget')">
+                        <div class="challenge-icon">📊</div>
+                        <h3>Budget Master</h3>
+                        <p>Prove you can stick to your budget for 7 days</p>
+                        <div class="challenge-reward">+200 points</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Games Section -->
+            <section id="games" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Interactive Games</h2>
+                    <p class="section-desc">Real mini-games with logic and scoring. Unlock more at higher levels.</p>
+                </div>
+                <div class="games-grid" id="gamesGrid">
+                    <div class="game-card" data-game="budget-runner" data-min-level="1" onclick="openGame('budget-runner')">
+                        <div class="game-icon">🏃</div>
+                        <h3>Budget Runner</h3>
+                        <p>Move toward the goal while avoiding impulse spend obstacles. Your choices change budget and score. Level 1+</p>
+                        <span class="game-reward">Points by budget left + distance</span>
+                    </div>
+                    <div class="game-card" data-game="needs-wants" data-min-level="1" onclick="openGame('needs-wants')">
+                        <div class="game-icon">🛒</div>
+                        <h3>Needs vs Wants</h3>
+                        <p>Drag items into Needs or Wants. Score for correct classification; timer adds pressure. Level 1+</p>
+                        <span class="game-reward">+10 correct, -5 wrong</span>
+                    </div>
+                    <div class="game-card locked" data-game="build-budget" data-min-level="2" onclick="openGame('build-budget')">
+                        <div class="game-icon">📊</div>
+                        <h3>Build a Budget</h3>
+                        <p>Allocate your budget to categories under constraints. Essentials and savings minimum required. Level 2+</p>
+                        <span class="game-reward">+25 pts valid solution</span>
+                    </div>
+                    <div class="game-card" data-game="scenario" data-min-level="1" onclick="openGame('scenario')">
+                        <div class="game-icon">🎲</div>
+                        <h3>Scenario Decision</h3>
+                        <p>Choose between options in financial scenarios. Budget and discipline score update with each choice. Level 1+</p>
+                        <span class="game-reward">Points by discipline & budget</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Badges & Rewards Section -->
+            <section id="badges" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Badges & Rewards</h2>
+                </div>
+
+                <div class="badges-container">
+                    <div class="user-stats-card">
+                        <h3>Your Progress</h3>
+                        <div class="stats-row">
+                            <div class="stat-item">
+                                <span class="stat-label">Level</span>
+                                <span class="stat-value" id="badgeLevel">1</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Points</span>
+                                <span class="stat-value" id="badgePoints">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Badges</span>
+                                <span class="stat-value" id="badgeCount">0</span>
+                            </div>
+                        </div>
+                        <div id="levelProgressCard" class="level-progress-card">
+                            <p class="level-progress-message">To reach the next level and unlock new games, quizzes, and lessons, you need to earn 500 points.</p>
+                            <div class="level-progress-bar-wrap">
+                                <div class="level-progress-bar" style="width: 0%"></div>
+                            </div>
+                            <p class="level-progress-detail"><strong>0</strong> / 500 points toward Level 2</p>
+                        </div>
+                    </div>
+
+                    <div class="badges-grid" id="badgesGrid">
+                        <!-- Badges will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Monthly Reports Section -->
+            <section id="reports" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Monthly Reports</h2>
+                    <select class="month-selector" id="monthSelector">
+                        <option value="current">Current Month</option>
+                    </select>
+                </div>
+
+                <div class="report-card">
+                    <h3>Spending Summary</h3>
+                    <div class="report-stats">
+                        <div class="report-stat">
+                            <span class="report-label">Total Spent</span>
+                            <span class="report-value" id="reportTotalSpent">0 BD</span>
+                        </div>
+                        <div class="report-stat">
+                            <span class="report-label">Average Daily</span>
+                            <span class="report-value" id="reportAvgDaily">0 BD</span>
+                        </div>
+                        <div class="report-stat">
+                            <span class="report-label">Transactions</span>
+                            <span class="report-value" id="reportTransactions">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Spending Over Time vs Budget</h3>
+                    <p class="chart-hint">Daily spending (line) and monthly budget limit (reference line). Updates when you add or edit transactions.</p>
+                    <div class="chart-controls">
+                        <label><input type="radio" name="reportChartMode" value="day" checked> Per day</label>
+                        <label><input type="radio" name="reportChartMode" value="week"> Per week</label>
+                    </div>
+                    <div class="line-chart-wrap">
+                        <canvas id="reportLineChart" width="600" height="260"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-color" style="background:#2563eb"></span> Spending</span>
+                        <span class="legend-item"><span class="legend-color" style="background:#dc2626; border-radius:0; height:2px"></span> Budget limit</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Spending by Category</h3>
+                    <div class="report-charts-row">
+                        <div class="report-chart" id="reportChart"></div>
+                        <div class="pie-chart-wrap" id="reportPieChart"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Budget vs Spending</h3>
+                    <div id="budgetChart" class="report-chart"></div>
+                </div>
+                <div class="card">
+                    <h3>Spending Behavior</h3>
+                    <div class="behavior-insights" id="behaviorInsights">
+                        <p class="empty-state">Complete your first month to see insights!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Strict Mode Section -->
+            <section id="strict-mode" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Strict Mode</h2>
+                    <div class="strict-status" id="strictStatus">
+                        <span class="status-indicator inactive"></span>
+                        <span>Inactive</span>
+                    </div>
+                </div>
+
+                <div class="strict-mode-info">
+                    <div class="info-card">
+                        <h3>🔒 What is Strict Mode?</h3>
+                        <p>Strict Mode is a behavioral commitment system designed to help you build financial discipline. When activated, you commit to a period where:</p>
+                        <ul>
+                            <li>Budgets cannot be modified</li>
+                            <li>All transactions must be confirmed with your commitment card</li>
+                            <li>No editing or deleting of transactions</li>
+                            <li>If you exceed your budget, all progress resets</li>
+                        </ul>
+                    </div>
+
+                    <div class="strict-mode-card" id="strictModeCard">
+                        <div class="card-content">
+                            <h3>Activate Strict Mode</h3>
+                            <p>Choose your commitment period:</p>
+                            <div class="period-options">
+                                <button class="period-btn" onclick="selectPeriod(7)" data-period="7">7 Days</button>
+                                <button class="period-btn" onclick="selectPeriod(14)" data-period="14">14 Days</button>
+                                <button class="period-btn" onclick="selectPeriod(20)" data-period="20">20 Days</button>
+                            </div>
+                            <div class="card-simulation" id="cardSimulation" style="display: none;">
+                                <div class="card-visual">
+                                    <div class="card-front">
+                                        <h4>ShababPay</h4>
+                                        <p>Commitment Card</p>
+                                    </div>
+                                </div>
+                                <p class="card-instruction">Tap your commitment card to activate Strict Mode</p>
+                                <button class="btn btn-primary" onclick="simulateCardTap()">Simulate Card Tap</button>
+                            </div>
+                            <div class="strict-active-info" id="strictActiveInfo" style="display: none;">
+                                <div class="countdown-timer">
+                                    <h4>Strict Mode Active</h4>
+                                    <p>Time Remaining: <span id="countdownTimer">0 days</span></p>
+                                </div>
+                                <div class="strict-rules">
+                                    <p>⚠️ Budget modifications are locked</p>
+                                    <p>⚠️ All transactions require card confirmation</p>
+                                    <p>⚠️ Exceeding budget will reset your progress</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Transaction Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('transactionModal')">&times;</span>
+            <h2>Add Transaction</h2>
+            <form id="transactionForm" onsubmit="addTransaction(event)">
+                <div class="form-group">
+                    <label>Amount (BD)</label>
+                    <input type="number" step="0.01" id="transactionAmount" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="transactionDescription" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="transactionCategory" required>
+                        <option value="food">Food & Drinks</option>
+                        <option value="shopping">Shopping</option>
+                        <option value="transport">Transport</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="education">Education</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="transactionDate" required>
+                </div>
+                <div id="cardConfirmation" style="display: none;" class="card-confirmation" data-confirmed="false">
+                    <p id="cardConfirmationMessage">⚠️ Strict Mode Active: Card confirmation required</p>
+                    <button type="button" class="btn btn-secondary" id="confirmCardBtn" onclick="startCardConfirmation()">Confirm with Card</button>
+                </div>
+                <button type="submit" class="btn btn-primary" id="submitTransactionBtn">Add Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Transaction Modal (Standard Mode only) -->
+    <div id="editTransactionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editTransactionModal')">&times;</span>
+            <h2>Edit Transaction</h2>
+            <form id="editTransactionForm" onsubmit="saveEditTransaction(event)">
+                <input type="hidden" id="editTransactionId">
+                <div class="form-group">
+                    <label>Amount (BD)</label>
+                    <input type="number" step="0.01" id="editTransactionAmount" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="editTransactionDescription" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="editTransactionCategory" required>
+                        <option value="food">Food & Drinks</option>
+                        <option value="shopping">Shopping</option>
+                        <option value="transport">Transport</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="education">Education</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="editTransactionDate" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Budget Setup Gate (shown first after login until budget is set) -->
+    <div id="budgetSetupGate" class="budget-setup-gate" style="display: none;">
+        <div class="budget-setup-card">
+            <h1>Welcome to ShababPay</h1>
+            <p class="budget-setup-intro">Set your budget plan to get started. We'll suggest a smart allocation based on the 50/30/20 rule—you can edit any amount or category before confirming.</p>
+            <form id="budgetSetupForm" onsubmit="confirmBudgetPlan(event)">
+                <div class="form-group">
+                    <label for="gateBudgetAmount">Total budget (BD)</label>
+                    <input type="number" step="0.01" id="gateBudgetAmount" required min="0.01" placeholder="e.g. 200">
+                </div>
+                <div class="form-group">
+                    <label for="gateBudgetType">Budget type</label>
+                    <select id="gateBudgetType">
+                        <option value="monthly" selected>Monthly</option>
+                        <option value="weekly">Weekly</option>
+                    </select>
+                </div>
+                <div class="allocations-header">
+                    <h3>Suggested allocation (editable)</h3>
+                    <p class="allocations-hint">Adjust categories, percentages, or amounts as you like.</p>
+                </div>
+                <div id="gateAllocationsList" class="allocations-list"></div>
+                <div class="allocations-total" id="gateAllocationsTotal">Total: 0.00 BD</div>
+                <button type="submit" class="btn btn-primary btn-block">Confirm budget plan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Budget Modal (for editing later) -->
+    <div id="budgetModal" class="modal">
+        <div class="modal-content modal-content-wide">
+            <span class="close" onclick="closeModal('budgetModal')">&times;</span>
+            <h2>Set budget plan</h2>
+            <p class="modal-hint">Enter your total budget to see 50/30/20 suggestions. You can edit any category, percentage, or amount.</p>
+            <form id="budgetForm" onsubmit="setBudget(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="budgetAmount">Total budget (BD)</label>
+                        <input type="number" step="0.01" id="budgetAmount" min="0.01" placeholder="e.g. 200">
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetType">Budget type</label>
+                        <select id="budgetType">
+                            <option value="monthly" selected>Monthly</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="allocations-header">
+                    <h3>Allocation</h3>
+                </div>
+                <div id="budgetAllocationsList" class="allocations-list"></div>
+                <div class="allocations-total" id="budgetAllocationsTotal">Total: 0.00 BD</div>
+                <button type="submit" class="btn btn-primary">Save budget plan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Goal Modal -->
+    <div id="goalModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('goalModal')">&times;</span>
+            <h2>Create Saving Goal</h2>
+            <form id="goalForm" onsubmit="createGoal(event)">
+                <div class="form-group">
+                    <label>Goal Name</label>
+                    <input type="text" id="goalName" placeholder="e.g., New Laptop" required>
+                </div>
+                <div class="form-group">
+                    <label>Target Amount (BD)</label>
+                    <input type="number" step="0.01" id="goalAmount" required>
+                </div>
+                <div class="form-group">
+                    <label>Current Amount (BD)</label>
+                    <input type="number" step="0.01" id="goalCurrent" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Target Date</label>
+                    <input type="date" id="goalDate" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Goal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add to Goal Modal (piggy bank) -->
+    <div id="addToGoalModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addToGoalModal')">&times;</span>
+            <h2>Add to goal</h2>
+            <p id="addToGoalTarget" class="modal-hint"></p>
+            <form id="addToGoalForm" onsubmit="addToGoal(event)">
+                <input type="hidden" id="addToGoalId">
+                <div class="form-group">
+                    <label>Amount to add (BD)</label>
+                    <input type="number" step="0.01" id="addToGoalAmount" required min="0.01" placeholder="e.g. 2">
+                </div>
+                <button type="submit" class="btn btn-primary">Add</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lesson Modal -->
+    <div id="lessonModal" class="modal">
+        <div class="modal-content large">
+            <span class="close" onclick="closeModal('lessonModal')">&times;</span>
+            <div id="lessonContent"></div>
+        </div>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div id="quizModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('quizModal')">&times;</span>
+            <div id="quizContent"></div>
+        </div>
+    </div>
+
+    <!-- Game Modal -->
+    <div id="gameModal" class="modal">
+        <div class="modal-content modal-content-wide">
+            <span class="close" onclick="closeModal('gameModal')">&times;</span>
+            <div id="gameContent"></div>
+        </div>
+    </div>
+
+    <!-- Footer (same as index) -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="ShababPay" class="footer-logo">
+                    <p class="footer-tagline">Empowering Bahrain's youth with smart money management</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Product</h4>
+                        <ul>
+                            <li><a href="/#features">Features</a></li>
+                            <li><a href="/#benefits">Benefits</a></li>
+                            <li><a href="/dashboard">Dashboard</a></li>
+                            <li><a href="/#download">Get Started</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Company</h4>
+                        <ul>
+                            <li><a href="/#about">About Us</a></li>
+                            <li><a href="/dashboard#lessons">Learn</a></li>
+                            <li><a href="/dashboard#quizzes">Quizzes</a></li>
+                            <li><a href="#">Privacy Policy</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Quick Links</h4>
+                        <ul>
+                            <li><a href="/dashboard#spending">Track Spending</a></li>
+                            <li><a href="/dashboard#budget">Set Budget</a></li>
+                            <li><a href="/dashboard#goals">Saving Goals</a></li>
+                            <li><a href="/dashboard#strict-mode">Strict Mode</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Follow Us</h4>
+                        <ul>
+                            <li><a href="https://www.instagram.com/shababpay/" target="_blank" rel="noopener noreferrer" aria-label="ShababPay on Instagram">Instagram: @shababpay</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-sponsors">
+                <h4 class="footer-sponsors-title">Supported By</h4>
+                <div class="footer-sponsors-logos">
+                    <a href="https://www.instagram.com/drwazat__shaheera/" target="_blank" rel="noopener noreferrer" class="footer-sponsor-link" aria-label="Drwazat Shaheera on Instagram">
+                        <img src="{{ url_for('static', filename='assets/sponsors/drwazat-shaheera.png') }}" alt="Drwazat Shaheera" class="footer-sponsor-logo">
+                    </a>
+                    <a href="https://www.instagram.com/copytopbahrain/" target="_blank" rel="noopener noreferrer" class="footer-sponsor-link" aria-label="COPYTOP Printing hub Bahrain on Instagram">
+                        <img src="{{ url_for('static', filename='assets/sponsors/copytop-bahrain.png') }}" alt="COPYTOP Printing hub" class="footer-sponsor-logo">
+                    </a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Marwa Alzubari | Built with passion 🤍
+                    LinkedIn: <a href="https://www.linkedin.com/in/marwa-alzubari-06b4a8398/" target="_blank" rel="noopener noreferrer">Marwa Alzubari</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>
